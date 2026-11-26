@@ -1,7 +1,0 @@
-<Bindings>
-	<Binding name="CLICK HunterHelperAutoTrackButton:LeftButton" header="HUNTERHELPER" category="ADDONS">
-	</Binding>
-	<Binding name="HUNTERHELPER_AUTOTRACK_TOGGLE" category="ADDONS">
-		HunterHelper_AutoTrack_Toggle()
-	</Binding>
-</Bindings>

@@ -1,0 +1,4 @@
+<Bindings>
+	<Binding name="CLICK HunterHelperAutoTrackButton:LeftButton" header="HUNTERHELPER_AUTOTRACK" category="ADDONS">
+	</Binding>
+</Bindings>

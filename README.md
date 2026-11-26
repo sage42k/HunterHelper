@@ -1,96 +1,63 @@
 # HunterHelper
 
-**[Download HunterHelper 0.1.0](https://github.com/sage42k/HunterHelper/releases/latest/download/HunterHelper-0.1.0.zip)**
-
-Made for **WoW Forever** (game version 1.60.1).
-
-A home for hunter helpers on WoW Forever (Interface 16001). Today it has one module,
-AutoTrack. More hunter features will land here as modules.
-
-If you are not a hunter, HunterHelper does nothing: no chat, no commands, no saved data.
+A set of small, separate add-ons for hunters on WoW Forever. Install only the ones you want.
 
 ## AutoTrack
 
-Stop opening the tracking menu. Target a creature and your minimap tracking switches to
-match it: Track Beasts for a wolf, Track Undead for a ghoul, and so on.
+**[Download AutoTrack 0.3.0](https://github.com/sage42k/HunterHelper/releases/latest/download/HunterHelper_AutoTrack-0.3.0.zip)**
 
-| Target type | Tracking |
-|-------------|----------|
-| Beast | Track Beasts |
-| Humanoid | Track Humanoids |
-| Undead | Track Undead |
-| Demon | Track Demons |
-| Elemental | Track Elementals |
-| Giant | Track Giants |
-| Dragonkin | Track Dragonkin |
+For hunters on WoW Forever. An icon pops up on your screen when your target needs a different Track spell. Press your AutoTrack macro or key, the icon goes away. Nothing ever switches by itself.
 
-It only uses tracks you have learned, leaves tracking alone when the right one is already on,
-and switches in combat too. If your client turns out to block that, it waits until the fight
-ends instead and tells you once.
+Other classes see nothing: no chat, no commands, no icon.
 
-### Quick switching
+### Install
 
-Track spells start the global cooldown, and the game refuses a switch while it runs. So when
-you change targets quickly, HunterHelper waits for the global cooldown to end, then looks at
-your current target and switches once. Click through five mobs in a second and you end on the
-track for the last one, with one switch. A switch lost to the global cooldown never counts as
-"the game blocks addons", so it never pushes you into keybind mode by mistake.
+Copy the `HunterHelper_AutoTrack` folder into `World of Warcraft\_forever_\Interface\AddOns\` and restart the game. A brand new add-on needs a full restart, not just `/reload`.
 
-## Install
+If the old AutoTrack add-on (or HunterHelper's AutoTrack module) is also enabled, you get one line at login. Remove the old `AutoTrack` and `HunterHelper` folders from your AddOns folder: they switch tracking by themselves and clash with this one.
 
-1. Close the game.
-2. Unzip the download. You get a folder called `HunterHelper`.
-3. Move it into `World of Warcraft\_forever_\Interface\AddOns\`.
-4. Start the game and make sure HunterHelper is ticked on the AddOns screen.
+### What you see
 
-Already using AutoTrack? HunterHelper replaces it. Leave AutoTrack enabled for your first login so your settings come across, then remove the AutoTrack folder.
+When you target something whose type has a Track spell you know (beast, humanoid, undead, demon, elemental, giant, dragonkin) and that track is not active, an icon of the Track spell pulses gently in the middle of your screen. Players always count as humanoid. Hover it to read: "Not tracking your target. Press your AutoTrack macro."
 
-The Enable it on the character select AddOns
-screen, or `/reload` in game.
+The icon hides the moment the right track is active, when you lose the target, when the target dies, or when you have not learned the track. If your game has a reduced motion setting on, it does not pulse.
 
-Coming from the separate AutoTrack addon: `/autotrack` keeps working. Your old settings (on or off,
-scope, default track) are copied over only if both addons are installed and enabled at the same
-time, because the game loads AutoTrack's saved data only while AutoTrack is enabled. So enable both
-once, log in, then turn the old AutoTrack off. If you turn it off first, HunterHelper starts with
-defaults. While the old addon is still enabled, HunterHelper tells you once and leaves tracking to
-it, because two addons switching tracking at once get in each other's way.
-Your key binds are new, so bind them again under HunterHelper.
+### The macro
 
-## Keybinds
+Make a macro and put it on your bar:
 
-Options, Keybindings, AddOns, HunterHelper:
+```
+/click HunterHelperAutoTrackButton
+```
 
-- "AutoTrack: turn on or off" flips AutoTrack, same as `/hh track on` and `off`. Safe in combat.
-- "AutoTrack: track my target's type" is only for keybind mode, below.
+Or bind a key: Options, Keybindings, AddOns, HunterHelper - AutoTrack, "Track my target's type". One press casts the track once.
 
-## If the game will not let an addon switch tracking
+### Moving the icon
 
-On some clients, changing tracking needs a real key press. If the switch did not work and the
-global cooldown is not the reason, HunterHelper says so once in chat and changes to a keybind
-mode:
+It starts locked in the centre of the screen.
 
-1. Open Options, Keybindings, AddOns, HunterHelper.
-2. Bind a key to "AutoTrack: track my target's type".
-3. Target something and press the key. It casts the matching Track spell.
+- `/autotrack unlock` shows the icon with a green border and "drag me", so you can drag it where you want it.
+- `/autotrack lock` fixes it again.
+- `/autotrack scale 1.5` sizes it, from 0.5 to 2.
+- `/autotrack test` shows the icon for 5 seconds.
 
-HunterHelper sets the spell each time you change target, but never during combat (secure
-buttons cannot change in combat), so press the key after the fight if you targeted something
-during it. `/hh track retry` goes back to automatic mode.
+Position and size are saved.
 
-## Commands
+### Commands
 
-`/hunterhelper` or `/hh`. `/autotrack` still works as before.
+- `/autotrack` shows help
+- `/autotrack on` and `/autotrack off` turn the reminder icon on or off. The macro keeps working.
+- `/autotrack unlock`, `lock`, `scale 0.5-2`, `test`
+- `/autotrack report` lists recent errors, if there were any
+- `/autotrack reset` puts the icon back in the centre and clears the error list
 
-- `/hh` shows the version and the state of each module
-- `/hh track on` and `/hh track off` turn AutoTrack on or off
-- `/hh track status` shows on or off, mode, scope and default
-- `/hh track scope attackable|any` only switch for creatures you can attack (default), or any creature
-- `/hh track default beasts|humanoids|undead|demons|elementals|giants|dragonkin|none` the track to use for creatures that have no hunter track, such as critters. Default none
-- `/hh track retry` go back to automatic mode after a fallback
+### The in-combat limit
 
-## Saved data
+The game does not let add-ons change what a key casts during combat. So if you switch to a different creature type in the middle of a fight, the key keeps the previous track until combat ends. The icon still shows what is needed, and the key is brought up to date the moment combat ends.
 
-`HunterHelperDB`, account wide, with an `autotrack` section. Nothing leaves your machine.
+### Saved data
+
+`HunterHelper_AutoTrackDB`: on or off, locked, scale, position, and a small log of the last 20 errors.
 
 ## Feedback
 
