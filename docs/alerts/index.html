@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoTrack Alert Designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a mock game screen on top, three alert designs to pick from below, each live on the mock. Single dark theme on purpose: it is a game overlay. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8e4d8; --muted:#9aa0ab;
+  --gold:#f2c14e; --gold-dim:#a8842e; --warn:#ff6b4a; --ok:#58d68d; --sky:#1d2a33;
+  --display:"Cinzel", Georgia, serif; --body:"Inter", system-ui, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:.02em;color:var(--gold);text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:68ch}
+.lede b{color:var(--fg);font-weight:600}
+
+/* mock game screen */
+.screen{position:relative;aspect-ratio:16/9;max-width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:
+   radial-gradient(120% 80% at 30% 110%, #2e3b22 0%, #1c2617 40%, transparent 70%),
+   radial-gradient(90% 60% at 80% 0%, #3a4a5c 0%, var(--sky) 60%),
+   #141a14}
+.screen::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(180deg,transparent,#0c100b 95%)}
+.player{position:absolute;left:3%;top:4%;width:21%;min-width:130px;background:#000a;border:1px solid #3a3f4a;border-radius:4px;padding:6px 8px;z-index:2;font-size:12px}
+.player .name{font-weight:600}
+.bar{height:7px;border-radius:2px;background:#222;margin-top:4px;overflow:hidden}
+.bar>i{display:block;height:100%}
+.hp>i{width:86%;background:#3cb043}.mana>i{width:64%;background:#3b6fd8}
+.target{position:absolute;left:27%;top:4%;width:21%;min-width:130px;background:#000a;border:1px solid #3a3f4a;border-radius:4px;padding:6px 8px;z-index:2;font-size:12px;transition:box-shadow .3s}
+.target .type{color:var(--muted);font-size:11px}
+.mob{position:absolute;left:46%;top:46%;width:13%;aspect-ratio:1;z-index:1}
+.mob svg{width:100%;height:100%}
+.minimap{position:absolute;right:3%;top:4%;width:15%;min-width:84px;aspect-ratio:1;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 50% 50%,#41513a,#24301f 70%);border:3px solid #5b4a2a;box-shadow:0 0 0 1px #000}
+.trackicon{position:absolute;left:-10%;top:-8%;width:34%;aspect-ratio:1;border-radius:50%;background:#111;border:2px solid #8a6d2f;display:grid;place-items:center;font-size:12px;overflow:hidden}
+.trackicon span{font-size:clamp(14px,2.2vw,20px)}
+.actionbar{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;gap:4px;z-index:2}
+.actionbar i{width:clamp(22px,3.6vw,36px);aspect-ratio:1;background:#000c;border:1px solid #555;border-radius:3px;display:grid;place-items:center;font-style:normal;font-size:clamp(10px,1.6vw,15px)}
+.actionbar i.key{border-color:var(--gold)}
+
+/* alert styles (only one shows, chosen below) */
+.alert{position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s}
+.on .alert.active{opacity:1}
+/* A: banner */
+.a-banner{left:50%;top:22%;transform:translateX(-50%);font-family:var(--display);font-weight:700;letter-spacing:.04em;
+  font-size:clamp(13px,2.4vw,24px);color:var(--gold);text-shadow:0 0 2px #000,0 2px 6px #000c;white-space:nowrap}
+.a-banner small{display:block;text-align:center;font-family:var(--body);font-weight:500;font-size:.55em;color:var(--fg);letter-spacing:0}
+.on .a-banner.active{animation:breathe 2.4s ease-in-out infinite}
+/* B: icon by target frame */
+.b-icon{left:calc(27% + max(21%,130px) + 8px);top:4%;display:flex;align-items:center;gap:8px}
+.b-icon .ico{width:clamp(30px,4.4vw,44px);aspect-ratio:1;border-radius:6px;background:#000;border:2px solid var(--warn);display:grid;place-items:center;font-size:clamp(15px,2.2vw,22px);box-shadow:0 0 12px #ff6b4a88}
+.b-icon .txt{font-size:clamp(10px,1.4vw,13px);background:#000b;border:1px solid #4a2a22;border-radius:4px;padding:4px 7px;color:#ffd7cc;white-space:nowrap}
+.on .b-icon.active .ico{animation:glow 1.6s ease-in-out infinite}
+.on .target.flag{box-shadow:0 0 0 2px var(--warn),0 0 14px #ff6b4a66}
+/* C: minimap ring */
+.c-ring{inset:0;border-radius:50%}
+.minimap .c-ring{position:absolute}
+.on .minimap.flag .trackicon{border-color:var(--warn);box-shadow:0 0 10px var(--warn)}
+.on .minimap.flag .trackicon{animation:nudge 2.4s ease-in-out infinite}
+.c-tip{right:3%;top:calc(4% + max(15%,84px) * 1.78 + 6px);font-size:clamp(10px,1.4vw,13px);background:#000b;border:1px solid #4a2a22;border-radius:4px;padding:4px 7px;color:#ffd7cc;white-space:nowrap}
+@keyframes breathe{0%,100%{opacity:.95}50%{opacity:.55}}
+@keyframes glow{0%,100%{box-shadow:0 0 6px #ff6b4a66}50%{box-shadow:0 0 16px #ff6b4acc}}
+@keyframes nudge{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-10deg)}92%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls label{color:var(--muted);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:13px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.press{background:#2a2414;border-color:var(--gold-dim)}
+.status{font-size:13px;color:var(--muted)}
+.status b{color:var(--ok)}.status b.bad{color:var(--warn)}
+
+/* option cards */
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.options{grid-template-columns:1fr}}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.opt[aria-current="true"]{border-color:var(--gold)}
+.opt h2{font-family:var(--display);font-size:18px;margin:0;color:var(--fg)}
+.opt .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-dim)}
+.opt p{margin:0;color:var(--muted);font-size:14px}
+.opt button{align-self:flex-start}
+.how{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;gap:8px}
+.how h2{font-family:var(--display);font-size:18px;margin:0}
+.how ul{margin:0;padding-left:18px;color:var(--muted)}
+.how li b{color:var(--fg);font-weight:600}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--gold);background:#0b0d11;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>AutoTrack, simplified</h1>
+  <p class="lede">One key that switches your tracking to match your target, and a nudge on screen when your tracking does not match. <b>Pick the nudge you like</b>, try it on the mock screen, then tell Matt A, B or C.</p>
+
+  <div class="screen on" id="screen" aria-label="Mock game screen">
+    <div class="player"><div class="name">Andy</div><div class="bar hp"><i></i></div><div class="bar mana"><i></i></div></div>
+    <div class="target" id="target"><div class="name" id="tname">Timber Wolf</div><div class="type" id="ttype">Beast</div><div class="bar hp"><i></i></div></div>
+    <div class="mob" id="mob" aria-hidden="true"></div>
+    <div class="minimap" id="minimap"><div class="trackicon" title="Current tracking"><span id="trackglyph"></span></div></div>
+    <div class="actionbar" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i class="key">T</i><i>5</i><i>6</i></div>
+
+    <div class="alert a-banner" id="alertA">Not tracking your target<small id="alertAsub">Press T for Track Beasts</small></div>
+    <div class="alert b-icon" id="alertB"><div class="ico" id="alertBico"></div><div class="txt" id="alertBtxt">Track Beasts</div></div>
+    <div class="alert c-tip" id="alertC">Tracking does not match target</div>
+  </div>
+
+  <div class="controls">
+    <label for="tgt">Target:</label>
+    <div class="seg" id="tgt" role="group" aria-label="Choose target"></div>
+    <button class="press" id="pressT" type="button">Press T (the macro)</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div class="options" id="options">
+    <div class="opt" data-k="A"><span class="tag">Option A</span><h2>Center banner</h2>
+      <p>Gold text above your character, gently breathing, with the key to press. The most noticeable, still small and no sound.</p>
+      <button type="button" data-pick="A">Show A</button></div>
+    <div class="opt" data-k="B"><span class="tag">Option B</span><h2>Icon by target</h2>
+      <p>The track you need appears next to your target frame with a soft red glow, and the frame gets a thin red edge. Right where you already look.</p>
+      <button type="button" data-pick="B">Show B</button></div>
+    <div class="opt" data-k="C"><span class="tag">Option C</span><h2>Minimap nudge</h2>
+      <p>Your tracking icon on the minimap turns red and gives a small wiggle every few seconds. The quietest of the three.</p>
+      <button type="button" data-pick="C">Show C</button></div>
+  </div>
+
+  <div class="how">
+    <h2>How it would work</h2>
+    <ul>
+      <li><b>One key.</b> Put it in a macro or bind it. Pressing it casts the right Track spell for your target, so it uses the global cooldown like any spell.</li>
+      <li><b>Players count as humanoids.</b> Any player target, druid forms and ghost wolf included, means Track Humanoids.</li>
+      <li><b>The nudge only shows when it matters:</b> you have a target, you know the matching track, and it is not the one on. It disappears the moment tracking matches.</li>
+      <li><b>One limit from the game:</b> add-ons cannot change what a key casts during combat. If you switch to a different kind of target mid fight, the nudge still shows, and the key catches up when the fight ends.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TARGETS=[
+    {n:"Timber Wolf",t:"Beast",track:"Track Beasts",g:"🐺"},
+    {n:"Defias Bandit",t:"Humanoid",track:"Track Humanoids",g:"🧍"},
+    {n:"Rotting Ghoul",t:"Undead",track:"Track Undead",g:"💀"},
+    {n:"Fire Elemental",t:"Elemental",track:"Track Elementals",g:"🔥"},
+    {n:"Tauren Druid (player, cat form)",t:"Player",track:"Track Humanoids",g:"🧍"}
+  ];
+  var state={target:0,tracking:"Track Humanoids",pick:"B"};
+  var GLYPH={"Track Beasts":"🐺","Track Humanoids":"🧍","Track Undead":"💀","Track Elementals":"🔥"};
+  var $=function(id){return document.getElementById(id)};
+  var seg=$("tgt");
+  TARGETS.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.textContent=t.n.split(" (")[0]+(t.t==="Player"?" (player)":"");b.id="tgt"+i;
+    b.addEventListener("click",function(){state.target=i;render()});seg.appendChild(b)});
+  document.querySelectorAll("[data-pick]").forEach(function(b){b.addEventListener("click",function(){state.pick=b.getAttribute("data-pick");render()})});
+  $("pressT").addEventListener("click",function(){state.tracking=TARGETS[state.target].track;render()});
+  function mobSvg(t){var c={Beast:"#8a6a45",Humanoid:"#9a7b5a",Undead:"#7d8a72",Elemental:"#e0662f",Player:"#7a5a3a"}[t]||"#888";
+    return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="30" ry="6" fill="#0008"/><circle cx="50" cy="45" r="30" fill="'+c+'"/><circle cx="40" cy="40" r="4" fill="#111"/><circle cx="60" cy="40" r="4" fill="#111"/></svg>'}
+  function render(){
+    var t=TARGETS[state.target], mismatch=state.tracking!==t.track;
+    $("tname").textContent=t.n; $("ttype").textContent=t.t==="Player"?"Player, counts as Humanoid":t.t;
+    $("mob").innerHTML=mobSvg(t.t); $("trackglyph").textContent=GLYPH[state.tracking]||"?";
+    $("alertAsub").textContent="Press T for "+t.track;
+    $("alertBico").textContent=GLYPH[t.track]; $("alertBtxt").textContent=t.track;
+    ["A","B","C"].forEach(function(k){$("alert"+k).classList.toggle("active",mismatch&&state.pick===k)});
+    $("target").classList.toggle("flag",mismatch&&state.pick==="B");
+    $("minimap").classList.toggle("flag",mismatch&&state.pick==="C");
+    TARGETS.forEach(function(_,i){$("tgt"+i).setAttribute("aria-pressed",String(i===state.target))});
+    document.querySelectorAll("[data-pick]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-pick")===state.pick))});
+    document.querySelectorAll(".opt").forEach(function(o){o.setAttribute("aria-current",String(o.getAttribute("data-k")===state.pick))});
+    $("status").innerHTML="Tracking: "+state.tracking+" · "+(mismatch?'<b class="bad">does not match</b>':'<b>matches</b>');
+  }
+  render();
+})();
+</script>
+</body>
+</html>
