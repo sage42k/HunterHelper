@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: HunterHelper
+## Notes: A home for hunter helpers. First module: AutoTrack switches minimap tracking to match the creature type you target. /hh for options.
+## Author: Sage42k
+## Version: 0.1.0
+## IconTexture: Interface\Icons\Ability_Tracking
+## OptionalDeps: AutoTrack
+## SavedVariables: HunterHelperDB
+
+Core.lua
+modules\AutoTrack.lua
